@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roadmap ENCO - Simplificado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #1a202c;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 36px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            letter-spacing: -0.5px;
+        }
+
+        /* Legenda */
+        .legend {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #2d3748;
+            font-weight: 600;
+            padding: 8px 16px;
+            background: #f8fafc;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+        .legend-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-color: #cbd5e0;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        /* Container principal */
+        .roadmap-container {
+            width: 100%;
+            max-width: 100%;
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            overflow: visible;
+        }
+
+        /* Grupo de ano */
+        .year-group {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.08);
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .year-header {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3b82f6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .year-header::before {
+            content: '📅';
+            font-size: 22px;
+        }
+
+        /* Container das colunas por ano */
+        .roadmap-grid {
+            display: flex;
+            flex-direction: row;
+            gap: 12px;
+            flex-wrap: nowrap;
+            flex: 1;
+        }
+
+        /* Estilo da Coluna Individual */
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            border: 2px solid #e2e8f0;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .column:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e0;
+        }
+
+        /* Cabeçalho do Mês */
+        .month-header {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 14px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            letter-spacing: 0.3px;
+            position: relative;
+            word-break: break-word;
+        }
+
+        .month-delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .month-header:hover .month-delete-btn {
+            display: flex;
+        }
+
+        .month-delete-btn:hover {
+            background: rgba(239, 68, 68, 0.9);
+            transform: scale(1.1);
+        }
+
+        /* Cartão Genérico */
+        .task-card {
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            word-wrap: break-word;
+            border-left: 4px solid rgba(255,255,255,0.3);
+            cursor: move;
+            transition: all 0.3s ease;
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .task-card.dragging {
+            opacity: 0.5;
+            transform: rotate(3deg) scale(1.05);
+        }
+
+        .task-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            transform: translateY(-4px);
+        }
+
+        .column.drag-over {
+            background: #e0f2fe;
+            border-color: #3b82f6;
+            border-radius: 16px;
+            transform: scale(1.02);
+        }
+
+        /* Botão de editar no card */
+        .edit-card-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 6px 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .edit-card-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        .task-card:hover .edit-card-btn {
+            opacity: 1;
+        }
+
+        .task-id {
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 8px;
+            font-size: 10px;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        /* --- CORES POR TIPO --- */
+        
+        /* Tipo 1: Migração */
+        .type-migration { 
+            background: linear-gradient(135deg, #e9d5ff 0%, #ddd6fe 100%);
+            color: #6b21a8;
+            border-left-color: #a855f7;
+        }
+
+        /* Tipo 2: Bug */
+        .type-bug { 
+            background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
+            color: #991b1b;
+            border-left-color: #ef4444;
+        }
+
+        /* Tipo 3: Melhoria */
+        .type-improvement { 
+            background: linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%);
+            color: #1e3a8a;
+            border-left-color: #3b82f6;
+        }
+        
+        /* Tipo 4: Especificação */
+        .type-spec { 
+            background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+            color: #713f12;
+            border-left-color: #eab308;
+        }
+
+
+        /* Hover effect nos botões principais */
+        #addCardBtn:hover,
+        #addMonthBtn:hover {
+            transform: translateY(-3px);
+        }
+
+        #addCardBtn:hover {
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4) !important;
+        }
+
+        #addMonthBtn:hover {
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4) !important;
+        }
+
+        #addCardBtn:active,
+        #addMonthBtn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .roadmap-container {
+                gap: 10px;
+            }
+            .roadmap-grid {
+                gap: 8px;
+            }
+            .year-group {
+                padding: 12px;
+            }
+            .year-header {
+                font-size: 14px;
+                margin-bottom: 10px;
+                padding-bottom: 8px;
+            }
+            .year-header::before {
+                font-size: 16px;
+            }
+            .column {
+                padding: 8px;
+                gap: 8px;
+            }
+            body { 
+                padding: 15px 8px;
+            }
+            h1 {
+                font-size: 20px;
+                margin-bottom: 15px;
+            }
+            .task-card {
+                padding: 8px;
+                font-size: 10px;
+                line-height: 1.4;
+            }
+            .month-header {
+                padding: 10px 6px;
+                font-size: 11px;
+                letter-spacing: 0px;
+            }
+            .task-id {
+                font-size: 9px;
+                padding: 3px 6px;
+            }
+            .legend {
+                padding: 12px 15px;
+                gap: 8px;
+            }
+            .legend-item {
+                font-size: 11px;
+                padding: 6px 10px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1200px) {
+            .roadmap-container {
+                gap: 15px;
+            }
+            .roadmap-grid {
+                gap: 10px;
+            }
+            .year-group {
+                padding: 15px;
+            }
+            .year-header {
+                font-size: 18px;
+            }
+            .task-card {
+                font-size: 12px;
+                padding: 10px;
+            }
+        }
+
+        /* Modal para adicionar card */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 550px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            animation: slideUp 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #1a202c;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e0;
+            transform: translateY(-2px);
+        }
+
+        #newTypeFields {
+            display: none;
+            margin-top: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .color-preview {
+            display: inline-block;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 3px solid #e2e8f0;
+            margin-left: 12px;
+            vertical-align: middle;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .color-preview:hover {
+            transform: scale(1.1);
+        }
+
+        /* Modal para adicionar mês */
+        #addMonthModal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        #addMonthModal .modal-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f7fafc 100%);
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            animation: slideUp 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        .month-picker {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .month-btn {
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: #2d3748;
+            transition: all 0.3s ease;
+        }
+
+        .month-btn:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .month-btn.selected {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .year-input-group {
+            margin-bottom: 25px;
+        }
+
+        .year-input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        .year-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            background: white;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .year-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Roadmap ENCO 2025/2026</h1>
+
+    <!-- Controles de gerenciamento -->
+    <div style="display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; justify-content: center;">
+        <button id="addCardBtn" style="padding: 14px 32px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 15px; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3); transition: all 0.3s ease; letter-spacing: 0.5px;">
+            ➕ Adicionar Card
+        </button>
+        <button id="addMonthBtn" style="padding: 14px 32px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 15px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); transition: all 0.3s ease; letter-spacing: 0.5px;">
+            📅 Adicionar Mês
+        </button>
+        <button id="resetBtn" style="padding: 14px 32px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 15px; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3); transition: all 0.3s ease; letter-spacing: 0.5px;">
+            🗑️ Apagar Tudo
+        </button>
+    </div>
+
+    <div class="legend" id="legend">
+        <div class="legend-item"><span class="dot type-migration"></span> Migração</div>
+        <div class="legend-item"><span class="dot type-bug"></span> Bugs</div>
+        <div class="legend-item"><span class="dot type-improvement"></span> Melhorias</div>
+        <div class="legend-item"><span class="dot type-spec"></span> Especificação Incompleta</div>
+    </div>
+
+    <div class="roadmap-container" id="roadmapContainer"></div>
+
+    <!-- Modal para adicionar novo card -->
+    <div id="addCardModal" class="modal">
+        <div class="modal-content">
+            <h2>Adicionar Novo Card</h2>
+            
+            <div class="form-group">
+                <label for="cardText">Texto do Card:</label>
+                <textarea id="cardText" placeholder="Digite o texto do card..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="cardId">ID do Card (opcional):</label>
+                <input type="text" id="cardId" placeholder="Ex: #123456">
+            </div>
+
+            <div class="form-group">
+                <label for="cardMonth">Mês:</label>
+                <select id="cardMonth">
+                    <!-- Preenchido dinamicamente via JavaScript -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="cardYear">Ano:</label>
+                <select id="cardYear">
+                    <!-- Preenchido dinamicamente via JavaScript -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="cardType">Tipo:</label>
+                <select id="cardType">
+                    <option value="type-migration">Migração</option>
+                    <option value="type-bug">Bugs</option>
+                    <option value="type-improvement">Melhorias</option>
+                    <option value="type-spec">Especificação Incompleta</option>
+                    <option value="new">➕ Criar Novo Tipo</option>
+                </select>
+            </div>
+
+            <div id="newTypeFields">
+                <div class="form-group">
+                    <label for="newTypeName">Nome do Novo Tipo:</label>
+                    <input type="text" id="newTypeName" placeholder="Ex: Teste, Deploy, etc.">
+                </div>
+                <div class="form-group">
+                    <label for="newTypeColor">Cor de Fundo:</label>
+                    <input type="color" id="newTypeColor" value="#9f7aea">
+                    <span class="color-preview" id="colorPreview" style="background-color: #9f7aea;"></span>
+                </div>
+                <div class="form-group">
+                    <label for="newTypeTextColor">Cor do Texto:</label>
+                    <select id="newTypeTextColor">
+                        <option value="white">Branco</option>
+                        <option value="#333333">Escuro</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="cancelBtn">Cancelar</button>
+                <button class="btn btn-primary" id="saveCardBtn">Adicionar Card</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para adicionar novo mês -->
+    <div id="addMonthModal">
+        <div class="modal-content">
+            <h2>Adicionar Novo Mês</h2>
+            
+            <div class="year-input-group">
+                <label for="monthYear">Ano:</label>
+                <input type="number" id="monthYear" class="year-input" min="2020" max="2100" placeholder="Ex: 2026">
+            </div>
+
+            <div class="form-group">
+                <label>Selecione o Mês:</label>
+                <div class="month-picker">
+                    <button class="month-btn" data-month="1">Janeiro</button>
+                    <button class="month-btn" data-month="2">Fevereiro</button>
+                    <button class="month-btn" data-month="3">Março</button>
+                    <button class="month-btn" data-month="4">Abril</button>
+                    <button class="month-btn" data-month="5">Maio</button>
+                    <button class="month-btn" data-month="6">Junho</button>
+                    <button class="month-btn" data-month="7">Julho</button>
+                    <button class="month-btn" data-month="8">Agosto</button>
+                    <button class="month-btn" data-month="9">Setembro</button>
+                    <button class="month-btn" data-month="10">Outubro</button>
+                    <button class="month-btn" data-month="11">Novembro</button>
+                    <button class="month-btn" data-month="12">Dezembro</button>
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" id="cancelMonthBtn">Cancelar</button>
+                <button class="btn btn-primary" id="saveMonthBtn">Adicionar Mês</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de dados em memória
+        let cardsDatabase = [];
+        let nextCardId = 1;
+        let monthsDatabase = [];
+        
+        // Armazena os tipos customizados criados pelo usuário
+        let customTypes = {};
+
+        // Mapeamento de números para nomes de meses
+        const monthNamesMap = {
+            1: 'Janeiro', 2: 'Fevereiro', 3: 'Março', 4: 'Abril',
+            5: 'Maio', 6: 'Junho', 7: 'Julho', 8: 'Agosto',
+            9: 'Setembro', 10: 'Outubro', 11: 'Novembro', 12: 'Dezembro'
+        };
+
+        // Carregar cards do localStorage ao iniciar
+        function loadFromStorage() {
+            const savedCards = localStorage.getItem('roadmapCards');
+            const savedTypes = localStorage.getItem('customTypes');
+            const savedNextId = localStorage.getItem('nextCardId');
+            const savedMonths = localStorage.getItem('roadmapMonths');
+
+            if (savedCards) {
+                cardsDatabase = JSON.parse(savedCards);
+            }
+            if (savedTypes) {
+                customTypes = JSON.parse(savedTypes);
+                // Recriar os estilos e legenda para tipos customizados
+                Object.keys(customTypes).forEach(typeClassName => {
+                    const typeInfo = customTypes[typeClassName];
+                    addCustomTypeStyle(typeClassName, typeInfo.color, typeInfo.textColor);
+                    addTypeToLegend(typeClassName, typeInfo.name);
+                    addTypeToSelect(typeClassName, typeInfo.name);
+                });
+            }
+            if (savedNextId) {
+                nextCardId = parseInt(savedNextId);
+            }
+            if (savedMonths) {
+                monthsDatabase = JSON.parse(savedMonths);
+            }
+        }
+
+        // Salvar no localStorage
+        function saveToStorage() {
+            localStorage.setItem('roadmapCards', JSON.stringify(cardsDatabase));
+            localStorage.setItem('customTypes', JSON.stringify(customTypes));
+            localStorage.setItem('nextCardId', nextCardId.toString());
+            localStorage.setItem('roadmapMonths', JSON.stringify(monthsDatabase));
+        }
+
+        // Inicializar meses do HTML existente
+        function initializeMonthsFromHTML() {
+            if (monthsDatabase.length > 0) return; // Já tem dados salvos
+
+            const columns = document.querySelectorAll('.column');
+            
+            columns.forEach((column, monthIndex) => {
+                const header = column.querySelector('.month-header');
+                if (header) {
+                    const fullText = header.textContent.trim();
+                    
+                    // Extrair ano se existir (ex: "Janeiro 2026")
+                    const yearMatch = fullText.match(/(\d{4})/);
+                    const year = yearMatch ? parseInt(yearMatch[1]) : new Date().getFullYear();
+                    
+                    // Extrair nome do mês (remover o ano se existir)
+                    const monthName = fullText.replace(/\s*\d{4}\s*/, '').trim();
+                    
+                    // Identificar o número do mês
+                    const parsed = parseMonthName(monthName);
+                    const monthNumber = parsed.month || 1;
+                    
+                    monthsDatabase.push({
+                        name: monthName,
+                        year: year,
+                        month: monthNumber
+                    });
+                }
+            });
+            
+            // Ordenar após inicializar
+            sortMonths();
+            saveToStorage();
+        }
+
+        // Inicializar cards do HTML existente no banco
+        function initializeCardsFromHTML() {
+            if (cardsDatabase.length > 0) return; // Já tem dados salvos
+
+            const columns = document.querySelectorAll('.column');
+            columns.forEach((column, monthIndex) => {
+                const monthData = monthsDatabase[monthIndex];
+                const cards = column.querySelectorAll('.task-card');
+                cards.forEach(card => {
+                    const taskIdElement = card.querySelector('.task-id');
+                    const cardId = taskIdElement ? taskIdElement.textContent : '';
+                    const text = taskIdElement 
+                        ? card.textContent.replace(cardId, '').trim()
+                        : card.textContent.trim();
+                    
+                    const typeClass = Array.from(card.classList).find(cls => cls.startsWith('type-'));
+                    
+                    cardsDatabase.push({
+                        id: nextCardId++,
+                        text: text,
+                        cardId: cardId,
+                        monthIndex: monthIndex,
+                        monthNumber: monthData.month,
+                        year: monthData.year,
+                        type: typeClass
+                    });
+                });
+            });
+            saveToStorage();
+        }
+
+        // Renderizar todos os meses agrupados por ano
+        function renderMonths() {
+            const container = document.getElementById('roadmapContainer');
+            container.innerHTML = '';
+
+            if (monthsDatabase.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 50px; color: #666; font-size: 18px;">Nenhum mês</div>';
+                return;
+            }
+
+            // Agrupar meses por ano
+            const yearGroups = {};
+            monthsDatabase.forEach((monthData, index) => {
+                const year = monthData.year || new Date().getFullYear();
+                if (!yearGroups[year]) {
+                    yearGroups[year] = [];
+                }
+                yearGroups[year].push({ ...monthData, originalIndex: index });
+            });
+
+            // Ordenar anos
+            const sortedYears = Object.keys(yearGroups).sort((a, b) => parseInt(a) - parseInt(b));
+
+            // Calcular total de meses para distribuição proporcional
+            const totalMonths = monthsDatabase.length;
+
+            // Criar seção para cada ano
+            sortedYears.forEach(year => {
+                const yearMonthCount = yearGroups[year].length;
+                const yearFlexBasis = (yearMonthCount / totalMonths) * 100;
+
+                const yearSection = document.createElement('div');
+                yearSection.className = 'year-group';
+                yearSection.style.flex = `${yearMonthCount} 1 0`;
+                yearSection.style.minWidth = '0';
+
+                const yearHeader = document.createElement('div');
+                yearHeader.className = 'year-header';
+                yearHeader.textContent = year;
+                yearSection.appendChild(yearHeader);
+
+                const gridContainer = document.createElement('div');
+                gridContainer.className = 'roadmap-grid';
+
+                yearGroups[year].forEach(monthData => {
+                    const column = document.createElement('div');
+                    column.className = 'column';
+                    column.setAttribute('data-month-index', monthData.originalIndex);
+
+                    const header = document.createElement('div');
+                    header.className = 'month-header';
+                    header.textContent = monthData.name;
+
+                    // Botão de deletar mês (só aparece se tiver mais de 1 mês)
+                    if (monthsDatabase.length > 1) {
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.className = 'month-delete-btn';
+                        deleteBtn.innerHTML = '×';
+                        deleteBtn.onclick = function(e) {
+                            e.stopPropagation();
+                            deleteMonth(monthData.originalIndex);
+                        };
+                        header.appendChild(deleteBtn);
+                    }
+
+                    column.appendChild(header);
+                    gridContainer.appendChild(column);
+                });
+
+                yearSection.appendChild(gridContainer);
+                container.appendChild(yearSection);
+            });
+
+            // Re-inicializar drag and drop
+            initializeDragAndDrop();
+        }
+
+        // Renderizar todos os cards do banco
+        function renderAllCards() {
+            const columns = document.querySelectorAll('.column');
+            
+            // Limpar cards existentes (manter apenas os headers)
+            columns.forEach(column => {
+                const cards = column.querySelectorAll('.task-card');
+                cards.forEach(card => card.remove());
+            });
+
+            // Renderizar cards do banco
+            cardsDatabase.forEach(cardData => {
+                // Encontrar a coluna correta baseado em mês e ano
+                let targetColumn = null;
+                
+                columns.forEach(column => {
+                    const monthIndex = parseInt(column.getAttribute('data-month-index'));
+                    const monthData = monthsDatabase[monthIndex];
+                    
+                    if (monthData && 
+                        monthData.month === cardData.monthNumber && 
+                        monthData.year === cardData.year) {
+                        targetColumn = column;
+                    }
+                });
+
+                if (targetColumn) {
+                    const cardElement = createCardElement(cardData);
+                    targetColumn.appendChild(cardElement);
+                }
+            });
+        }
+
+        // Criar elemento de card
+        function createCardElement(cardData) {
+            const newCard = document.createElement('div');
+            newCard.className = `task-card ${cardData.type}`;
+            newCard.setAttribute('draggable', 'true');
+            newCard.setAttribute('data-card-id', cardData.id);
+
+            let cardHTML = '';
+            if (cardData.cardId) {
+                cardHTML += `<span class="task-id">${cardData.cardId}</span>`;
+            }
+            cardHTML += cardData.text;
+            newCard.innerHTML = cardHTML;
+
+            // Adicionar eventos
+            addCardEventListeners(newCard);
+
+            // Botão de editar (aparece no hover)
+            const editBtn = document.createElement('span');
+            editBtn.innerHTML = '✏️';
+            editBtn.className = 'edit-card-btn';
+            editBtn.onclick = function(e) {
+                e.stopPropagation();
+                openEditModal(cardData.id);
+            };
+            newCard.appendChild(editBtn);
+
+            return newCard;
+        }
+
+        // Adicionar event listeners ao card
+        function addCardEventListeners(card) {
+            card.addEventListener('dragstart', function(e) {
+                this.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', this.getAttribute('data-card-id'));
+            });
+
+            card.addEventListener('dragend', function(e) {
+                this.classList.remove('dragging');
+                
+                // Atualizar o mês e ano no banco
+                const cardId = parseInt(this.getAttribute('data-card-id'));
+                const column = this.closest('.column');
+                const newMonthIndex = parseInt(column.getAttribute('data-month-index'));
+                const newMonthData = monthsDatabase[newMonthIndex];
+                
+                const cardData = cardsDatabase.find(c => c.id === cardId);
+                if (cardData && newMonthData) {
+                    cardData.monthIndex = newMonthIndex;
+                    cardData.monthNumber = newMonthData.month;
+                    cardData.year = newMonthData.year;
+                    saveToStorage();
+                }
+            });
+        }
+
+        // Deletar mês
+        function deleteMonth(monthIndex) {
+            if (monthsDatabase.length <= 1) {
+                alert('Você precisa ter pelo menos um mês no roadmap!');
+                return;
+            }
+
+            const monthData = monthsDatabase[monthIndex];
+            const monthName = monthData.name;
+            const cardsInMonth = cardsDatabase.filter(c => 
+                c.monthNumber === monthData.month && c.year === monthData.year
+            );
+            
+            let confirmMsg = `Deseja realmente remover o mês "${monthName}" de ${monthData.year}?`;
+            if (cardsInMonth.length > 0) {
+                confirmMsg += `\n\nAtenção: Este mês contém ${cardsInMonth.length} card(s) que serão removidos.`;
+            }
+
+            if (!confirm(confirmMsg)) return;
+
+            // Remover cards desse mês baseado em mês e ano
+            cardsDatabase = cardsDatabase.filter(c => 
+                !(c.monthNumber === monthData.month && c.year === monthData.year)
+            );
+
+            // Remover mês
+            monthsDatabase.splice(monthIndex, 1);
+
+            saveToStorage();
+            renderMonths();
+            renderAllCards();
+            updateMonthSelect();
+        }
+
+        // Meses em português
+        const monthNames = {
+            'janeiro': 1, 'jan': 1,
+            'fevereiro': 2, 'fev': 2,
+            'março': 3, 'mar': 3,
+            'abril': 4, 'abr': 4,
+            'maio': 5, 'mai': 5,
+            'junho': 6, 'jun': 6,
+            'julho': 7, 'jul': 7,
+            'agosto': 8, 'ago': 8,
+            'setembro': 9, 'set': 9,
+            'outubro': 10, 'out': 10,
+            'novembro': 11, 'nov': 11,
+            'dezembro': 12, 'dez': 12
+        };
+
+        // Extrair mês e ano do nome
+        function parseMonthName(name) {
+            const nameLower = name.toLowerCase().trim();
+            let month = 0;
+            let year = new Date().getFullYear();
+
+            // Tentar extrair ano (4 dígitos)
+            const yearMatch = nameLower.match(/\b(20\d{2})\b/);
+            if (yearMatch) {
+                year = parseInt(yearMatch[1]);
+            }
+
+            // Tentar identificar o mês
+            for (const [key, value] of Object.entries(monthNames)) {
+                if (nameLower.includes(key)) {
+                    month = value;
+                    break;
+                }
+            }
+
+            return { month, year, originalName: name };
+        }
+
+        // Ordenar meses cronologicamente
+        function sortMonths() {
+            monthsDatabase.sort((a, b) => {
+                const parsedA = parseMonthName(a.name);
+                const parsedB = parseMonthName(b.name);
+
+                // Comparar por ano primeiro
+                if (parsedA.year !== parsedB.year) {
+                    return parsedA.year - parsedB.year;
+                }
+
+                // Se ambos têm mês identificado, comparar por mês
+                if (parsedA.month > 0 && parsedB.month > 0) {
+                    return parsedA.month - parsedB.month;
+                }
+
+                // Se só um tem mês identificado, ele vem primeiro
+                if (parsedA.month > 0) return -1;
+                if (parsedB.month > 0) return 1;
+
+                // Caso contrário, manter ordem alfabética
+                return a.name.localeCompare(b.name);
+            });
+        }
+
+        // Atualizar índices dos cards após reordenação
+        function updateCardIndicesAfterSort(oldOrder) {
+            const indexMap = new Map();
+            
+            // Criar mapa de posições antigas para novas
+            oldOrder.forEach((oldMonth, oldIndex) => {
+                const newIndex = monthsDatabase.findIndex(m => m.name === oldMonth.name);
+                indexMap.set(oldIndex, newIndex);
+            });
+
+            // Atualizar índices dos cards
+            cardsDatabase.forEach(card => {
+                if (indexMap.has(card.month)) {
+                    card.month = indexMap.get(card.month);
+                }
+            });
+        }
+
+        // Variável para armazenar o mês selecionado no picker
+        let selectedMonthNumber = null;
+
+        // Adicionar novo mês com modal
+        function addNewMonth() {
+            const monthModal = document.getElementById('addMonthModal');
+            const yearInput = document.getElementById('monthYear');
+            
+            // Definir ano atual como padrão
+            yearInput.value = new Date().getFullYear();
+            selectedMonthNumber = null;
+            
+            // Remover seleção anterior
+            document.querySelectorAll('.month-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            monthModal.style.display = 'flex';
+        }
+
+        // Salvar novo mês do modal
+        function saveNewMonth() {
+            const year = parseInt(document.getElementById('monthYear').value);
+            
+            if (!year || year < 2020 || year > 2100) {
+                alert('Por favor, insira um ano válido!');
+                return;
+            }
+
+            if (!selectedMonthNumber) {
+                alert('Por favor, selecione um mês!');
+                return;
+            }
+
+            const monthName = monthNamesMap[selectedMonthNumber];
+
+            // Verificar se o mês já existe
+            const exists = monthsDatabase.some(m => 
+                m.year === year && m.month === selectedMonthNumber
+            );
+
+            if (exists) {
+                alert('Este mês já existe no roadmap!');
+                return;
+            }
+
+            // Salvar ordem antiga para atualizar cards
+            const oldOrder = [...monthsDatabase];
+            
+            monthsDatabase.push({
+                name: monthName,
+                year: year,
+                month: selectedMonthNumber
+            });
+
+            // Ordenar meses cronologicamente
+            sortMonths();
+
+            // Atualizar índices dos cards
+            updateCardIndicesAfterSort(oldOrder);
+
+            saveToStorage();
+            renderMonths();
+            renderAllCards();
+            updateMonthSelect();
+
+            // Fechar modal
+            document.getElementById('addMonthModal').style.display = 'none';
+        }
+
+        // Atualizar select de meses e anos no modal
+        function updateMonthSelect() {
+            const monthSelect = document.getElementById('cardMonth');
+            const yearSelect = document.getElementById('cardYear');
+            
+            monthSelect.innerHTML = '';
+            yearSelect.innerHTML = '';
+            
+            // Os meses serão preenchidos ao selecionar o ano
+
+            // Preencher anos únicos
+            const uniqueYears = [...new Set(monthsDatabase.map(m => m.year))].sort();
+            uniqueYears.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            });
+
+            // Listener para atualizar meses baseado no ano selecionado
+            yearSelect.addEventListener('change', function() {
+                updateMonthsForYear(this.value);
+            });
+
+            // Inicializar meses do primeiro ano
+            if (uniqueYears.length > 0) {
+                updateMonthsForYear(uniqueYears[0]);
+            }
+        }
+
+        // Atualizar meses disponíveis baseado no ano
+        function updateMonthsForYear(selectedYear) {
+            const monthSelect = document.getElementById('cardMonth');
+            monthSelect.innerHTML = '';
+
+            monthsDatabase.forEach((month, index) => {
+                if (month.year == selectedYear) {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = month.name;
+                    monthSelect.appendChild(option);
+                }
+            });
+        }
+
+        // Drag and Drop functionality
+        function initializeDragAndDrop() {
+            const columns = document.querySelectorAll('.column');
+
+            columns.forEach(column => {
+                column.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    
+                    const afterElement = getDragAfterElement(column, e.clientY);
+                    const dragging = document.querySelector('.dragging');
+                    
+                    if (afterElement == null) {
+                        column.appendChild(dragging);
+                    } else {
+                        column.insertBefore(dragging, afterElement);
+                    }
+                });
+
+                column.addEventListener('dragenter', function(e) {
+                    e.preventDefault();
+                    this.classList.add('drag-over');
+                });
+
+                column.addEventListener('dragleave', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('drag-over');
+                    }
+                });
+
+                column.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.classList.remove('drag-over');
+                });
+            });
+        }
+
+        function getDragAfterElement(column, y) {
+            const draggableElements = [...column.querySelectorAll('.task-card:not(.dragging):not(.month-header)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // Modal functionality
+        const modal = document.getElementById('addCardModal');
+        const monthModal = document.getElementById('addMonthModal');
+        const addCardBtn = document.getElementById('addCardBtn');
+        const addMonthBtn = document.getElementById('addMonthBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const cancelMonthBtn = document.getElementById('cancelMonthBtn');
+        const saveCardBtn = document.getElementById('saveCardBtn');
+        const saveMonthBtn = document.getElementById('saveMonthBtn');
+        const cardTypeSelect = document.getElementById('cardType');
+        const newTypeFields = document.getElementById('newTypeFields');
+        const newTypeColor = document.getElementById('newTypeColor');
+        const colorPreview = document.getElementById('colorPreview');
+
+        addCardBtn.addEventListener('click', function() {
+            updateMonthSelect(); // Atualizar selects antes de abrir
+            modal.style.display = 'flex';
+        });
+
+        addMonthBtn.addEventListener('click', function() {
+            addNewMonth();
+        });
+
+        // Botão de reset
+        const resetBtn = document.getElementById('resetBtn');
+        resetBtn.addEventListener('click', function() {
+            const senha = prompt('Digite a senha para apagar todos os dados:');
+            
+            if (senha === null) {
+                return; // Usuário cancelou
+            }
+            
+            if (senha !== 'arstaned') {
+                alert('Senha incorreta! Ação cancelada.');
+                return;
+            }
+            
+            if (confirm('⚠️ ATENÇÃO: Todos os dados serão apagados permanentemente!\n\nIsso inclui:\n• Todos os cards\n• Todos os meses personalizados\n• Todos os tipos customizados\n\nDeseja continuar?')) {
+                localStorage.clear();
+                alert('Dados apagados com sucesso! A página será recarregada.');
+                location.reload();
+            }
+        });
+
+        // Listeners do modal de mês
+        cancelMonthBtn.addEventListener('click', function() {
+            monthModal.style.display = 'none';
+        });
+
+        saveMonthBtn.addEventListener('click', function() {
+            saveNewMonth();
+        });
+
+        // Fechar modal ao clicar fora
+        monthModal.addEventListener('click', function(e) {
+            if (e.target === monthModal) {
+                monthModal.style.display = 'none';
+            }
+        });
+
+        // Listener para seleção de mês
+        document.querySelectorAll('.month-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remover seleção anterior
+                document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('selected'));
+                
+                // Adicionar seleção ao botão clicado
+                this.classList.add('selected');
+                selectedMonthNumber = parseInt(this.getAttribute('data-month'));
+            });
+        });
+
+        cancelBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+            clearForm();
+        });
+
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+                clearForm();
+            }
+        });
+
+        cardTypeSelect.addEventListener('change', function() {
+            if (this.value === 'new') {
+                newTypeFields.style.display = 'block';
+            } else {
+                newTypeFields.style.display = 'none';
+            }
+        });
+
+        newTypeColor.addEventListener('input', function() {
+            colorPreview.style.backgroundColor = this.value;
+        });
+
+        saveCardBtn.addEventListener('click', function() {
+            const text = document.getElementById('cardText').value.trim();
+            const cardId = document.getElementById('cardId').value.trim();
+            const monthIndex = parseInt(document.getElementById('cardMonth').value);
+            let typeClass = document.getElementById('cardType').value;
+            const editingId = modal.getAttribute('data-editing-id');
+
+            if (!text) {
+                alert('Por favor, insira o texto do card!');
+                return;
+            }
+
+            // Se for criar novo tipo
+            if (typeClass === 'new') {
+                const newTypeName = document.getElementById('newTypeName').value.trim();
+                const newColor = document.getElementById('newTypeColor').value;
+                const newTextColor = document.getElementById('newTypeTextColor').value;
+
+                if (!newTypeName) {
+                    alert('Por favor, insira o nome do novo tipo!');
+                    return;
+                }
+
+                // Criar classe única para o novo tipo
+                const typeClassName = 'type-' + newTypeName.toLowerCase().replace(/\s+/g, '-');
+                
+                // Adicionar CSS dinâmico
+                if (!customTypes[typeClassName]) {
+                    addCustomTypeStyle(typeClassName, newColor, newTextColor);
+                    addTypeToLegend(typeClassName, newTypeName);
+                    addTypeToSelect(typeClassName, newTypeName);
+
+                    customTypes[typeClassName] = {
+                        name: newTypeName,
+                        color: newColor,
+                        textColor: newTextColor
+                    };
+                }
+
+                typeClass = typeClassName;
+            }
+
+            // Obter dados do mês selecionado
+            const selectedMonthData = monthsDatabase[monthIndex];
+
+            if (editingId) {
+                // Modo edição - atualizar card existente
+                const cardData = cardsDatabase.find(c => c.id === parseInt(editingId));
+                if (cardData && selectedMonthData) {
+                    cardData.text = text;
+                    cardData.cardId = cardId;
+                    cardData.monthIndex = monthIndex;
+                    cardData.monthNumber = selectedMonthData.month;
+                    cardData.year = selectedMonthData.year;
+                    cardData.type = typeClass;
+                    saveToStorage();
+                    renderAllCards();
+                }
+            } else {
+                // Modo criação - adicionar novo card
+                if (selectedMonthData) {
+                    const newCardData = {
+                        id: nextCardId++,
+                        text: text,
+                        cardId: cardId,
+                        monthIndex: monthIndex,
+                        monthNumber: selectedMonthData.month,
+                        year: selectedMonthData.year,
+                        type: typeClass
+                    };
+
+                    cardsDatabase.push(newCardData);
+                    saveToStorage();
+                    renderAllCards();
+                }
+            }
+
+            // Fechar modal e limpar form
+            modal.style.display = 'none';
+            modal.removeAttribute('data-editing-id');
+            clearForm();
+        });
+
+        // Funções auxiliares para tipos customizados
+        function addCustomTypeStyle(typeClassName, color, textColor) {
+            const style = document.createElement('style');
+            style.innerHTML = `
+                .${typeClassName} {
+                    background-color: ${color};
+                    color: ${textColor};
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        function addTypeToLegend(typeClassName, typeName) {
+            const legend = document.getElementById('legend');
+            const legendItem = document.createElement('div');
+            legendItem.className = 'legend-item';
+            legendItem.innerHTML = `<span class="dot ${typeClassName}"></span> ${typeName}`;
+            legend.appendChild(legendItem);
+        }
+
+        function addTypeToSelect(typeClassName, typeName) {
+            const option = document.createElement('option');
+            option.value = typeClassName;
+            option.textContent = typeName;
+            cardTypeSelect.insertBefore(option, cardTypeSelect.lastElementChild);
+        }
+
+        // Abrir modal de edição
+        function openEditModal(cardId) {
+            const cardData = cardsDatabase.find(c => c.id === cardId);
+            if (!cardData) return;
+
+            // Preencher formulário
+            document.getElementById('cardText').value = cardData.text;
+            document.getElementById('cardId').value = cardData.cardId || '';
+            document.getElementById('cardType').value = cardData.type;
+            
+            // Selecionar ano primeiro
+            document.getElementById('cardYear').value = cardData.year;
+            updateMonthsForYear(cardData.year);
+            
+            // Encontrar o monthIndex correto baseado em mês e ano
+            const correctMonthIndex = monthsDatabase.findIndex(m => 
+                m.month === cardData.monthNumber && m.year === cardData.year
+            );
+            
+            // Depois selecionar mês
+            if (correctMonthIndex !== -1) {
+                document.getElementById('cardMonth').value = correctMonthIndex;
+            }
+
+            // Alterar título do modal
+            modal.querySelector('h2').textContent = 'Editar Card';
+            saveCardBtn.textContent = 'Salvar Alterações';
+            
+            // Marcar que está editando
+            modal.setAttribute('data-editing-id', cardId);
+            
+            modal.style.display = 'flex';
+        }
+
+        function clearForm() {
+            document.getElementById('cardText').value = '';
+            document.getElementById('cardId').value = '';
+            document.getElementById('cardType').value = 'type-migration';
+            document.getElementById('newTypeName').value = '';
+            document.getElementById('newTypeColor').value = '#9f7aea';
+            document.getElementById('newTypeTextColor').value = 'white';
+            newTypeFields.style.display = 'none';
+            colorPreview.style.backgroundColor = '#9f7aea';
+            
+            // Resetar ano e mês
+            const yearSelect = document.getElementById('cardYear');
+            if (yearSelect.options.length > 0) {
+                yearSelect.selectedIndex = 0;
+                updateMonthsForYear(yearSelect.value);
+            }
+            
+            const monthSelect = document.getElementById('cardMonth');
+            if (monthSelect.options.length > 0) {
+                monthSelect.selectedIndex = 0;
+            }
+            
+            // Resetar título do modal
+            modal.querySelector('h2').textContent = 'Adicionar Novo Card';
+            saveCardBtn.textContent = 'Adicionar Card';
+        }
+
+        // Inicializar quando a página carregar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            initializeMonthsFromHTML();
+            initializeCardsFromHTML();
+            renderMonths();
+            renderAllCards();
+            updateMonthSelect();
+        });
+    </script>
+
+</body>
+</html>
